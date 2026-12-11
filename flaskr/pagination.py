@@ -19,7 +19,7 @@ class Page:
     @property
     def offset(self):
         """How many rows to skip before this page starts."""
-        return (self.number - 1) * DEFAULT_PAGE_SIZE
+        return (self.number - 1) * self.per_page
 
     @property
     def has_prev(self):
