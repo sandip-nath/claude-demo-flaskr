@@ -14,7 +14,7 @@ class Page:
     @property
     def pages(self):
         """How many pages are needed. There is always at least one."""
-        return max(1, self.total // self.per_page)
+        return max(1, math.ceil(self.total / self.per_page))
 
     @property
     def offset(self):
@@ -32,6 +32,6 @@ class Page:
 
 def paginate(total, page, per_page=DEFAULT_PAGE_SIZE):
     """Build a Page, keeping the requested page number inside 1..pages."""
-    pages = max(1, total // per_page)
+    pages = max(1, math.ceil(total / per_page))
     number = min(max(page, 1), pages)
     return Page(number=number, per_page=per_page, total=total)
