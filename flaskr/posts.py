@@ -7,18 +7,38 @@ POST_COLUMNS = (
 )
 
 
-def count_posts(db):
-    return db.execute("SELECT COUNT(*) FROM post").fetchone()[0]
+def _search_filter(q):
+    """WHERE clause and arguments for a search on title, body or author; none if q is blank."""
+    if not q:
+        return "", ()
+    # treat %, _ and \ as plain characters, not LIKE wildcards
+    escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    pattern = f"%{escaped}%"
+    where = (
+        " WHERE p.title LIKE ? ESCAPE '\\'"
+        " OR p.body LIKE ? ESCAPE '\\'"
+        " OR u.username LIKE ? ESCAPE '\\'"
+    )
+    return where, (pattern, pattern, pattern)
 
 
-def list_posts(db, limit, offset):
+def count_posts(db, q=""):
+    where, args = _search_filter(q)
+    return db.execute(
+        "SELECT COUNT(*) FROM post p JOIN user u ON p.author_id = u.id" + where, args
+    ).fetchone()[0]
+
+
+def list_posts(db, limit, offset, q=""):
     """Posts for one page, newest first, with their comment and like counts."""
+    where, args = _search_filter(q)
     return db.execute(
         f"SELECT {POST_COLUMNS}"
         " FROM post p JOIN user u ON p.author_id = u.id"
+        + where +
         " ORDER BY p.created DESC, p.id DESC"
         " LIMIT ? OFFSET ?",
-        (limit, offset),
+        (*args, limit, offset),
     ).fetchall()
 
 

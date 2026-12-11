@@ -24,8 +24,9 @@ bp = Blueprint("blog", __name__)
 def index():
     """Show one page of posts, most recent first."""
     db = get_db()
-    page = paginate(count_posts(db), request.args.get("page", 1, type=int), PER_PAGE)
-    posts = list_posts(db, page.per_page, page.offset)
+    q = request.args.get("q", "").strip()
+    page = paginate(count_posts(db, q), request.args.get("page", 1, type=int), PER_PAGE)
+    posts = list_posts(db, page.per_page, page.offset, q)
     return render_template("blog/index.html", posts=posts, page=page)
 
 
